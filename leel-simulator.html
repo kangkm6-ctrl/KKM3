@@ -172,6 +172,23 @@
   .closing-note{
     font-size:11px; color:var(--text-soft); line-height:1.7; margin:8px 0 4px;
   }
+  .hold-status{font-size:12px; line-height:1.5; color:var(--soft-text); margin:2px 0 8px;}
+  .hold-status.warn{color:var(--warn);}
+  .hold-grid{display:grid; grid-template-columns:1.25fr 1fr 1fr 1fr; gap:0; margin-top:8px; font-size:13px;}
+  .hold-grid div{padding:5px 2px; border-bottom:1px solid var(--line-soft); text-align:right; font-family:'IBM Plex Mono',monospace;}
+  .hold-grid div:nth-child(4n+1){text-align:left; font-family:inherit; color:var(--soft-text);}
+  .hold-grid .hh{font-weight:700; color:var(--text); font-family:inherit;}
+  .hold-grid .ht{font-weight:700; color:var(--warn);}
+  .sens-title{font-size:12px; color:var(--soft-text); margin:12px 0 4px;}
+  .sens-grid{display:grid; grid-template-columns:.7fr 1fr 1fr 1.1fr 1.1fr; font-size:11.5px; margin-bottom:6px;}
+  .sens-grid div{padding:4px 1px; border-bottom:1px solid var(--line-soft); text-align:right; font-family:'IBM Plex Mono',monospace;}
+  .sens-grid .sh{font-weight:700; font-family:inherit; color:var(--text); font-size:11px; line-height:1.25;}
+  .sens-grid .s0{color:var(--accent); font-weight:700;}
+  .sell-grid{display:grid; grid-template-columns:1.4fr 1fr 1fr; margin-top:8px; font-size:13px;}
+  .sell-grid div{padding:5px 2px; border-bottom:1px solid var(--line-soft); text-align:right; font-family:'IBM Plex Mono',monospace;}
+  .sell-grid div:nth-child(3n+1){text-align:left; font-family:inherit; color:var(--soft-text);}
+  .sell-grid .hh{font-weight:700; color:var(--text); font-family:inherit;}
+  .sell-grid .ht{font-weight:700; color:var(--warn);}
   .basis-toggle{margin:6px 0;}
   .basis-toggle summary{
     font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--accent);
@@ -956,6 +973,43 @@
     </details>
   </div>
 
+  <!-- 보유세 카드 (공용) -->
+  <div class="section" id="holdCard">
+    <div class="section-head">
+      <div class="section-head-top">
+        <div class="section-num">10</div>
+        <div class="section-title">보유세 (재산세 + 종부세)</div>
+      </div>
+    </div>
+    <div class="field-group">
+      <div class="hold-status" id="holdStatus">-</div>
+      <div class="field"><label>예상 시세<small class="block-note">(비우면 분양가 사용)</small></label><span class="field-value"><input type="text" inputmode="numeric" class="manual-field" id="bhMarket" value="" placeholder="분양가"><span class="unit">만원</span></span></div>
+      <div class="field"><label>공시가격 현실화율</label><span class="field-value"><input type="number" step="1" class="manual-field" id="bhRatio" value="69"><span class="unit">%</span></span></div>
+      <div class="field"><label>재산세 공정시장가액비율<small class="block-note">(1주택 특례 45%)</small></label><span class="field-value"><input type="number" step="1" class="manual-field" id="bhFmv" value="45"><span class="unit">%</span></span></div>
+      <div class="field"><label>명의</label><span class="field-value"><select id="bhOwn" class="manual-field"><option value="s">단독</option><option value="j">부부 공동(50:50)</option></select></span></div>
+      <div class="field"><label>적용 법령 연도</label><span class="field-value"><select id="bhYear" class="manual-field"><option value="auto">자동(오늘 기준)</option><option value="2026">2026년</option><option value="2027">2027년</option><option value="2028">2028년~</option></select></span></div>
+      <div class="out"><label>예상 공시가격</label><span class="val" id="bhPub">-</span></div>
+      <div class="hold-grid" id="holdGrid"></div>
+      <details class="basis-toggle"><summary>근거</summary><div class="closing-note" id="holdNote"></div></details>
+    </div>
+  </div>
+
+  <!-- 매도 시 양도세 카드 (공용) -->
+  <div class="section" id="sellCard">
+    <div class="section-head">
+      <div class="section-head-top">
+        <div class="section-num">11</div>
+        <div class="section-title">르엘 매도 시 양도세 (입주 vs 임대)</div>
+      </div>
+    </div>
+    <div class="field-group">
+      <div class="field"><label>매도까지 보유기간</label><span class="field-value"><input type="number" min="1" step="1" class="manual-field" id="sellYears" value="5"><span class="unit">년</span></span></div>
+      <div class="field"><label>연 가격 상승률<small class="block-note">(예상 시세 기준, 가정값)</small></label><span class="field-value"><input type="number" step="0.5" class="manual-field" id="sellGrowth" value="3"><span class="unit">%</span></span></div>
+      <div class="sell-grid" id="sellGrid"></div>
+      <details class="basis-toggle"><summary>근거</summary><div class="closing-note" id="sellNote"></div></details>
+    </div>
+  </div>
+
   <!-- 시나리오 탭: 공용(01~07) 아래 -->
   <div class="mode-tabs" id="modeTabs">
     <button type="button" data-mode="none">입주</button>
@@ -986,6 +1040,8 @@
     <div class="out total"><label>연 대출이자 절감<small class="block-note">(상환 가능한 원금 × 대출금리)</small></label><span class="val" id="jSave">-</span></div>
     <div class="field flow-years"><label>자금흐름 기간<small class="block-note">(르엘을 내주는 동안 내가 전세·월세로 사는 기간, 직접 수정 가능)</small></label><span class="field-value"><input type="number" min="1" step="1" id="fyJ" value="3"><span class="unit">년</span></span></div>
     <div class="flow-box" id="flowJ"></div>
+    <div class="sens-title">전세가율이 낮아지면 (보증금이 줄어듦)</div>
+    <div class="sens-grid" id="sensJ"></div>
     <div class="closing-note dl-text"></div>
     <details class="basis-toggle"><summary>근거</summary><div class="closing-note">르엘에 입주하지 않고 전세로 내주면, 받은 전세 보증금으로 모자란 입주자금을 먼저 채우고 그래도 모자랄 때만 대출을 추가합니다(대출은 부족액을 천만원 단위로 올리고 2천만원 추가). 전세 보증금 = 분양가(계약금 포함) × 전세가율. 전세가율은 입주 시점 시세에 따라 달라지므로 입주 직전 주변 시세로 다시 맞추세요.</div></details>
   </div>
@@ -1005,7 +1061,12 @@
     <div class="out"><label>잔여 대출 월이자</label><span class="val" id="wInt">-</span></div>
     <div class="out total"><label>월 순수익<small class="block-note">(월세 − 잔여 대출 월이자)</small></label><span class="val" id="wNet">-</span></div>
     <div class="field flow-years"><label>자금흐름 기간<small class="block-note">(르엘을 내주는 동안 내가 전세·월세로 사는 기간, 직접 수정 가능)</small></label><span class="field-value"><input type="number" min="1" step="1" id="fyW" value="3"><span class="unit">년</span></span></div>
+    <div class="field"><label>월세 임대소득 필요경비율<small class="block-note">(건강보험 소득 계산용)</small></label><span class="field-value"><input type="number" step="5" class="manual-field" id="rentExp" value="50"><span class="unit">%</span></span></div>
+    <div class="field"><label>임대사업자 등록</label><span class="field-value"><select id="rentReg" class="manual-field"><option value="no">미등록</option><option value="yes">등록</option></select></span></div>
     <div class="flow-box" id="flowW"></div>
+    <div class="hold-status" id="wHiNote"></div>
+    <div class="sens-title">전세가율이 낮아지면 (월세 보증금비율은 그대로, 월세가 줄어듦)</div>
+    <div class="sens-grid" id="sensW"></div>
     <div class="closing-note dl-text"></div>
     <details class="basis-toggle"><summary>근거</summary><div class="closing-note">월세 보증금 = 분양가(계약금 포함) × 보증금비율, 월세 = (전세가율 기준 전세가 − 월세 보증금) × 전환율 ÷ 12. 받은 월세 보증금으로 모자란 입주자금을 먼저 채우고, 그래도 모자랄 때만 대출을 추가합니다. 월세 수입은 내가 사는 집 월세를 내는 데 먼저 쓰고 남는 금액을 추가수익으로 봅니다. 전환율은 법정 상한(기준금리+2%)을 넘을 수 없습니다.</div></details>
   </div>
@@ -1088,7 +1149,7 @@ const parseNum = str => parseFloat(String(str).replace(/,/g,'')) || 0;
 const num = id => parseNum($(id).value);
 
 const MONEY_IDS = ['acqPrice','salePrice','necExpense','taxFreeLimit','basicDeduction','brokerFee',
-  'balance','optionFee','acqTax','regFee','stampTax','deposit','cash','severance','otherSale',
+  'balance','optionFee','bhMarket','acqTax','regFee','stampTax','deposit','cash','severance','otherSale',
   'jeonseAmt','monthlyDeposit','monthlyRent','monthlySalary','companyLoan',
   'hiY1Self','hiY1Spouse','hiY2Self','hiY2Spouse','hiOtherSelf','hiOtherSpouse','hiSpouseProperty','hiSpouseDeposit',
   'loanPrincipal'];
@@ -1120,7 +1181,7 @@ function fmtEok(n){
 
 const STORAGE_KEY = 'reol-fund-sim-v1';
 const INPUT_IDS = ['baseDate','rate','months','acqPrice','salePrice','necExpense','taxFreeLimit',
-  'acqDate','holdYears','resideYears','basicDeduction','brokerFee','balance','optionFee','acqTax','regFee','stampTax',
+  'acqDate','holdYears','resideYears','basicDeduction','brokerFee','balance','optionFee','bhMarket','bhRatio','bhFmv','bhOwn','bhYear','rentExp','rentReg','sellYears','sellGrowth','acqTax','regFee','stampTax',
   'contractDate','rtK1','rtE1','rtF1','rtK2','rtE2','rtF2','rtK3','rtE3','rtF3','rentTier','fyN','fyI','fyJ','fyW','jK1','jK2','jK3','jTier','leaseMode','hireDate','monthlySalary','companyLoan','deposit','cash','severance','otherSale','jeonseAmt','monthlyDeposit','monthlyRent',
   'hiY1Self','hiY1Spouse','hiY2Self','hiY2Spouse','hiOtherSelf','hiOtherSpouse','hiSpouseProperty','hiSpouseDeposit',
   'loanPrincipal','loanRateMortgage','loanBankMortgage'];
@@ -2095,6 +2156,8 @@ function recalc(){
   calcHealthInsurance();
   calcLoanInterest();
   calcLeaseTabs();
+  calcHoldTax();
+  calcSellTax();
   updateModeTabs();
 }
 
@@ -2227,7 +2290,7 @@ function flowCalc(scn, live, N, L, wRentM){
   const B = b.S + b.sum2, A = b.sum1;
   const Dl = live==='J' ? num('jeonseAmt') : num('monthlyDeposit');
   const rentM = live==='W' ? num('monthlyRent') : 0;
-  const hi = live==='J' ? b.hiJ : b.hiW;
+  let hi = live==='J' ? b.hiJ : b.hiW;
   const R = {Dl, A, B, hi, rentOut: rentM*12*N};
   if(scn==='none'){
     const cash0 = B - Dl;
@@ -2247,8 +2310,14 @@ function flowCalc(scn, live, N, L, wRentM){
   const rentInY = scn==='wolse' ? wRentM*12 : 0;   // 월세 수입(연)
   const rentOutY = rentM*12;                        // 내가 사는 집 월세(연)
   const rentLeftY = rentInY - rentOutY;             // 월세 수입에서 내 월세를 내고 남은 금액(추가수익)
+  let H = null;
+  if(scn==='wolse'){   // 월세 사업소득(필요경비 차감)을 이자와 합산해 건강보험 피부양자·추가보험료 판정
+    const bizY = Math.max(rentInY*(1-(parseFloat($('rentExp').value)||0)/100), 0);
+    H = computeHealthWithRent(Math.max(cash,0)*r*(num('months')/12), bizY);
+    hi = H.extraTotal;
+  }
   const net = (interestY - loanIntY + rentLeftY)*N - hi;
-  Object.assign(R,{shortage, coverL, remain, loan, cash, interestY, loanIntY, rentInY, rentOutY, rentLeftY, net, L});
+  Object.assign(R,{shortage, coverL, remain, loan, cash, interestY, loanIntY, rentInY, rentOutY, rentLeftY, net, L, hi, H});
   R.end = cash + net + Dl - loan - L; // 보증금 정산 후 순자금(르엘 자산 제외)
   return R;
 }
@@ -2289,6 +2358,13 @@ function renderFlow(boxId, scn, N, L, wRentM){
     h += row(N+'년 누적 손익', f(J.net), f(W.net), 'ft');
   }
   $(boxId).innerHTML = h;
+  if(scn==='wolse'){
+    const H = W.H, el = $('wHiNote');
+    if(el && H){
+      el.classList.toggle('warn', H.spouseOver);
+      el.textContent = `월세 사업소득(수입 − 필요경비 ${(parseFloat($('rentExp').value)||0)}%) 연 ${fmtEok(H.bizY)} → ${H.rSp>0?'본인·배우자 절반씩':'본인 소득(단독 명의)'}으로 합산해 보수 외 소득 2,000만원 초과분에 보험료 부과 · 배우자 피부양자 ${H.spouseOver?'⚠ 탈락'+(H.rentOver?'(임대소득 기준 초과)':'(합산소득 2,000만원 초과)'):'✅ 유지'}`;
+    }
+  }
 }
 
 // ---- 입주 탭: 입주 후 부족액을 대출했을 때 현금흐름 ----
@@ -2374,6 +2450,183 @@ function calcLeaseTabs(){
   renderLoanFlow('flowI', yr('fyI'));
   renderFlow('flowJ','jeonse', yr('fyJ'), jDep, 0);
   renderFlow('flowW','wolse', yr('fyW'), wDep, wRent);
+  renderSens('sensJ','jeonse', yr('fyJ'), P);
+  renderSens('sensW','wolse', yr('fyW'), P);
+}
+
+
+
+// 월세(임대) 사업소득까지 합산한 건강보험 추가부담: total=이자수익(기간 합계, 세전), bizY=월세 사업소득금액(연)
+function computeHealthWithRent(total, bizY){
+  const { selfAmt, spouseAmt } = splitHealthInsuranceAmounts(total);
+  const joint = $('bhOwn').value==='j';
+  const rSelf = joint ? bizY/2 : bizY, rSp = joint ? bizY/2 : 0;
+  const self = calcSelfHealthPremium(selfAmt, num('hiOtherSelf') + rSelf);
+  const sp = calcSpouseStatus(spouseAmt, num('hiOtherSpouse') + rSp);
+  const rentLimit = $('rentReg').value==='yes' ? 0 : 500;      // 임대사업자 등록: 소득 0원 초과 시 탈락 / 미등록: 연 500만원 초과 시 탈락
+  const rentOver = rSp > rentLimit;
+  const over = sp.over || rentOver;
+  const regional2yr = over ? calcRegionalOneYear(Math.max(sp.total,0)).total*2 : 0;
+  return { selfAmt, spouseAmt, bizY, rSelf, rSp, spouseOver: over, rentOver, spouseTotal: sp.total, twoYearSelfPremium: self.total*2, regional2yr, extraTotal: self.total*2 + regional2yr };
+}
+
+// 전세가율 하락 민감도
+function renderSens(boxId, scn, N, P){
+  const box = $(boxId); if(!box) return;
+  const fc = n => Math.abs(n)>=10000 ? (n/10000).toFixed(2)+'억' : Math.round(n).toLocaleString('ko-KR')+'만';
+  let k, dep0, dr, cr;
+  if(scn==='jeonse'){ k = parseFloat($('jK'+$('jTier').value).value)||0; }
+  else { const t=$('rentTier').value; k = parseFloat($('rtK'+t).value)||0; dr = parseFloat($('rtE'+t).value)||0; cr = parseFloat($('rtF'+t).value)||0; }
+  const cell=(t,c)=>`<div class="${c||''}">${t}</div>`;
+  let h = cell('전세가율','sh')+cell(scn==='jeonse'?'보증금':'월세','sh')+cell('추가대출<br>(전세 거주)','sh')+cell(N+'년 손익<br>(전세 거주)','sh')+cell(N+'년 손익<br>(월세 거주)','sh');
+  [0,5,10,15,20].forEach(d=>{
+    const kk = Math.max(k-d,0);
+    let dep, rent=0;
+    if(scn==='jeonse'){ dep = P*kk/100; } else { dep = P*dr/100; rent = Math.max(P*kk/100-dep,0)*cr/100/12; }
+    const J = flowCalc(scn,'J',N,dep,rent), W = flowCalc(scn,'W',N,dep,rent);
+    const c = d===0 ? 's0' : '';
+    h += cell(kk.toFixed(0)+'%'+(d?` (−${d})`:''),c)+cell(scn==='jeonse'?fc(dep):Math.round(rent)+'만/월',c)+cell(fc(J.loan),c)+cell(fc(J.net),c)+cell(fc(W.net),c);
+  });
+  box.innerHTML = h;
+}
+
+// 매도 시 양도세: 입주(거주) vs 임대(비거주) — 현행 소득세법 장기보유특별공제 기준
+function calcSellTax(){
+  const box = $('sellGrid'); if(!box) return;
+  const Y = Math.max(parseFloat($('sellYears').value)||0, 0);
+  const g = (parseFloat($('sellGrowth').value)||0)/100;
+  const base = num('bhMarket') || num('balance');
+  const S = base*Math.pow(1+g, Y);                                   // 예상 양도가액
+  const acq = num('balance') + num('optionFee');                      // 취득가액(분양가+옵션)
+  const exp = num('acqTax') + num('regFee') + num('stampTax');       // 필요경비(취득세·등기비·인지세)
+  const G = S - acq - exp;                                            // 양도차익
+  const EXEMPT = 120000;                                              // 1세대 1주택 비과세 12억원
+  const taxableG = G>0 && S>EXEMPT ? G*(S-EXEMPT)/S : 0;            // 12억 초과분 안분
+  const hold = Math.floor(Y);
+  const rate1 = hold>=3 ? Math.min(hold*2,30) : 0;                    // 표1(거주 안 함): 보유 연 2%, 최대 30%
+  const rate2 = (hold>=3 ? Math.min(hold*4,40) : 0) + (hold>=2 ? Math.min(hold*4,40) : 0); // 표2(거주): 보유 연 4% + 거주 연 4%
+  const br = [[1400,0.06,0],[5000,0.15,126],[8800,0.24,576],[15000,0.35,1544],[30000,0.38,1994],[50000,0.40,2594],[100000,0.42,3594],[Infinity,0.45,6594]];
+  const incTax = ti => { if(ti<=0) return 0; for(const [lim,r,d] of br){ if(ti<=lim) return ti*r-d; } return 0; };
+  const calc = rate => {
+    const ded = taxableG*rate/100;
+    const ti = Math.max(taxableG - ded - 250, 0);                      // 양도소득기본공제 250만원
+    const tax = incTax(ti)*1.1;                                        // 지방소득세 10% 포함
+    return {ded, ti, tax};
+  };
+  const A = calc(rate2), B = calc(rate1);
+  const m = v => fmt(v)+'만원';
+  const cell=(t,c)=>`<div class="${c||''}">${t}</div>`;
+  box.innerHTML =
+    cell('','hh')+cell('입주(거주)','hh')+cell('임대(비거주)','hh')+
+    cell('예상 양도가액')+cell(fmtEok(S))+cell(fmtEok(S))+
+    cell('양도차익(취득가·경비 차감)')+cell(m(G))+cell(m(G))+
+    cell('12억 초과분 과세차익')+cell(m(taxableG))+cell(m(taxableG))+
+    cell('장기보유특별공제율')+cell(rate2+'%')+cell(rate1+'%')+
+    cell('양도소득세(지방세 포함)','ht')+cell(m(A.tax),'ht')+cell(m(B.tax),'ht')+
+    cell('임대로 내줄 때 추가 세금','ht')+cell('-','ht')+cell(m(B.tax-A.tax),'ht');
+  $('sellNote').innerHTML =
+    `· 가정: 종전주택은 처분하고 르엘만 보유한 1세대 1주택이며, 매도 시 2년 이상 보유해 비과세 요건을 충족합니다. 양도가액 = 예상 시세(비우면 분양가) × (1+연 상승률)^보유기간.<br>`+
+    `· 고가주택(양도가 12억원 초과)은 12억원까지 비과세이고 초과분만 과세합니다. 과세 대상 양도차익 = 양도차익 × (양도가 − 12억) ÷ 양도가.<br>`+
+    `· 장기보유특별공제(현행 소득세법): 직접 거주한 경우 보유 연 4% + 거주 연 4%(각 최대 40%, 합계 최대 80%). 거주 요건을 못 채우면(임대로 내줘 거주 기간이 없을 때) 보유 연 2%(최대 30%)만 적용됩니다. 보유 3년 이상부터 보유 공제가 시작되고, 거주 공제는 거주 2년 이상이어야 합니다.<br>`+
+    `· 세율은 기본세율 6~45% 누진에 지방소득세 10%를 더했고 양도소득기본공제 250만원을 뺐습니다. 중개보수·자본적지출 등 매도 비용은 넣지 않았습니다.<br>`+
+    `· 중요: 2026.12.2 국회를 통과한 세법 개정안은 2028년 양도분부터 장기보유특별공제를 거주 중심 공제로 바꾸고 2029년 이후 보유기간 공제를 없앤다고 보도되었습니다. 이 카드는 현행 공제표 기준이라, 개정이 적용되는 시점에 매도하면 입주와 임대의 차이가 달라질 수 있습니다. 시행령이 정해지면 다시 확인이 필요합니다.<br>`+
+    `· 임대 수익이 위의 '추가 세금'보다 큰지 비교하세요. 이 값은 추정치이며 세무사 확인을 권합니다.`;
+}
+
+// ===== 보유세(재산세+종부세) =====
+// 법령 기준표: 마지막 확인일과 값. 앱을 열 때마다 오늘 날짜로 적용 연도를 정하고, 확인일이 오래되면 경고를 띄운다.
+const HOLD_LAW = {
+  verified:'2026-12-11',
+  years:{
+    2026:{ded1:{res:12e4,non:12e4}, dedJ:{res:9e4,non:9e4}, fmv:0.60, rates:[0.5,0.7,1.0,1.3,1.5,2.0,2.7]},
+    2027:{ded1:{res:14e4,non:12e4}, dedJ:{res:9e4,non:6e4}, fmv:0.70, rates:[0.5,0.7,1.3,1.5,2.0,2.7,3.5]},
+    2028:{ded1:{res:14e4,non:12e4}, dedJ:{res:9e4,non:6e4}, fmv:0.70, rates:[0.5,0.7,1.3,2.0,3.0,4.0,5.0]}
+  }
+};
+const HOLD_BRK = [30000,60000,120000,250000,500000,940000]; // 종부세 과세표준 구간(만원)
+function holdProg(tb, rates){
+  let tax=0, lo=0;
+  for(let i=0;i<rates.length;i++){
+    const hi = i<HOLD_BRK.length ? HOLD_BRK[i] : Infinity;
+    if(tb>lo) tax += (Math.min(tb,hi)-lo)*rates[i]/100;
+    lo = hi;
+  }
+  return tax;
+}
+function holdProperty(P, fmv){ // 재산세: 공시가격 P(만원) 기준
+  const tb = P*fmv;
+  const special = P<=90000; // 1주택 공시가 9억 이하 특례세율
+  let base;
+  if(special){ base = tb<=6000? tb*0.0005 : tb<=15000? 3+(tb-6000)*0.001 : tb<=30000? 18+(tb-15000)*0.002 : 63+(tb-30000)*0.0035; }
+  else { base = tb<=6000? tb*0.001 : tb<=15000? 6+(tb-6000)*0.0015 : tb<=30000? 19.5+(tb-15000)*0.0025 : 57+(tb-30000)*0.004; }
+  const urban = tb*0.0014, edu = (base+urban)*0.2;
+  return {tb, base, urban, edu, total: base+urban+edu};
+}
+function holdJongbu(P, ded, fmvJ, rates, prop, fmvP, thr){ // 종부세(농특세 포함), 1인분
+  if(thr && P<=thr) return {tb:0, total:0};
+  const over = Math.max(P-ded,0), tb = over*fmvJ;
+  if(tb<=0) return {tb:0, total:0};
+  const tax = holdProg(tb, rates);
+  const credit = Math.min((prop.base+prop.urban)*(tb/(P*fmvP)), tax); // 재산세 중복분 공제
+  const net = tax-credit;
+  return {tb, total: net*1.2};
+}
+function calcHoldTax(){
+  const box = $('holdGrid'); if(!box) return;
+  const now = new Date();
+  const y = now.getFullYear();
+  const june1 = new Date(y,5,1);
+  const taxYear = now<=june1 ? y : y+1;           // 다음 과세기준일(6/1)이 속한 해
+  const sel = $('bhYear').value;
+  const lawKey = sel==='auto' ? Math.min(Math.max(taxYear,2026),2028) : +sel;
+  const law = HOLD_LAW.years[lawKey];
+  const ymd = d => d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate();
+  const age = Math.floor((now - new Date(HOLD_LAW.verified))/86400000);
+  let st = sel==='auto'
+    ? `오늘(${ymd(now)}) 기준 다음 과세기준일 ${taxYear}.6.1 → ${lawKey}${lawKey===2028?'년 이후':'년'} 법령 적용`
+    : `${lawKey}${lawKey===2028?'년 이후':'년'} 법령 기준으로 계산(직접 선택)`;
+  st += ` · 법령 기준표 확인일 ${HOLD_LAW.verified}`;
+  let warn = false;
+  if(sel==='auto' && taxYear>2028){ st += ' · ⚠ 2028년 이후 법령은 아직 반영된 개정이 없어 2028년 기준으로 계산합니다.'; warn=true; }
+  else if(age>90){ st += ` · ⚠ 확인 후 ${age}일 지났습니다. 세법 개정 여부를 다시 확인하세요.`; warn=true; }
+  const stEl = $('holdStatus'); stEl.textContent = st; stEl.classList.toggle('warn', warn);
+
+  const mkt = num('bhMarket') || num('balance');
+  const ratio = (parseFloat($('bhRatio').value)||0)/100;
+  const fmvP = (parseFloat($('bhFmv').value)||0)/100;
+  const P = mkt*ratio;
+  $('bhPub').textContent = fmtEok(P);
+  const joint = $('bhOwn').value==='j';
+  const prop = holdProperty(P, fmvP);
+  const calc = res => {
+    const k = res?'res':'non';
+    let j;
+    if(!joint){ j = holdJongbu(P, law.ded1[k], law.fmv, law.rates, prop, fmvP, law.ded1.res).total; }
+    else {
+      const half = {base:prop.base/2, urban:prop.urban/2};
+      const jj = 2*holdJongbu(P/2, law.dedJ[k], law.fmv, law.rates, half, fmvP).total;   // 공동명의 각자 과세
+      const ss = holdJongbu(P, law.ded1[k], law.fmv, law.rates, prop, fmvP, law.ded1.res).total;        // 1주택 특례(단독 기준) 신청 시
+      j = Math.min(jj, ss);
+    }
+    return {prop: prop.total, jong: j, sum: prop.total + j};
+  };
+  const A = calc(true), B = calc(false);
+  const m = v => fmt(v)+'만원';
+  const cell = (t,c)=>`<div class="${c||''}">${t}</div>`;
+  box.innerHTML =
+    cell('','hh')+cell('입주','hh')+cell('전세전환','hh')+cell('월세전환','hh')+
+    cell('재산세 등')+cell(m(A.prop))+cell(m(B.prop))+cell(m(B.prop))+
+    cell('종합부동산세 등')+cell(m(A.jong))+cell(m(B.jong))+cell(m(B.jong))+
+    cell('연 보유세','ht')+cell(m(A.sum),'ht')+cell(m(B.sum),'ht')+cell(m(B.sum),'ht');
+  const dedTxt = (res)=> joint ? `1인당 ${(law.dedJ[res?'res':'non']/1e4)}억원` : `${(law.ded1[res?'res':'non']/1e4)}억원`;
+  $('holdNote').innerHTML =
+    `· 예상 공시가격 = 예상 시세(비우면 분양가) × 현실화율. 공동주택 현실화율은 2026년까지 69%로 동결되어 있습니다(2027년 가격공시도 69% 동결 의결).<br>`+
+    `· 재산세: 공시가격 × 공정시장가액비율(1주택 특례 45%, 다주택·법인 60%) = 과세표준 → 표준세율 0.1~0.4% 누진. 공시가격 9억원 이하 1주택은 특례세율(0.05~0.35%)이 적용되며, 여기에 도시지역분(과세표준 × 0.14%)과 지방교육세(재산세의 20%)를 더했습니다. 건물 소방분 지역자원시설세(수만원)는 제외했습니다.<br>`+
+    `· 종부세(1세대 1주택 가정): (공시가격 − 기본공제) × 공정시장가액비율 = 과세표준 → 누진세율 → 재산세 중복분 공제 → 농어촌특별세 20% 가산. 이 계산의 기본공제는 입주(실거주) ${dedTxt(true)}, 전세·월세로 내줄 때(비거주) ${dedTxt(false)}이며 공정시장가액비율은 ${Math.round(law.fmv*100)}%입니다.<br>`+
+    `· 법령: 2026.12.2 국회 본회의를 통과한 종부세법 개정안(공포 전 확인 필요)은 2027.6.1 과세기준일분부터 1세대 1주택 기본공제를 실거주 14억·비거주 12억원으로 나누고, 공정시장가액비율 하한을 70%로 올리며, 6~12억 구간 세율을 1.0%→1.3%로 조정합니다. 2028년부터는 세율이 주택 수와 무관한 0.5~5.0% 누진세율로 일원화됩니다. 2027년 세율 구간표는 보도 자료마다 표기가 달라 일부 구간(12억 초과)은 보도 기준 추정입니다. 2026년분(올해 12월 고지)은 종전 법령입니다.<br>`+
+    `· 전세와 월세는 주택 수·거주 여부가 같아 보유세가 동일합니다. 입주와 달라지는 것은 종부세 기본공제(실거주 14억 vs 비거주 12억)뿐이라, 공시가격이 14억원 이하면 세 경우 모두 종부세가 0원입니다.<br>`+
+    `· 가정: 종전주택은 처분해 르엘만 보유하는 1세대 1주택. 종전주택을 아직 보유 중이면(일시적 2주택) 기본공제·세율이 달라져 이 값보다 커집니다. 분양권 상태에서는 재산세·종부세가 없고, 준공 후 첫 6월 1일 소유자부터 부과됩니다. 공동명의는 각자 과세와 1주택 특례(단독 기준) 중 적은 쪽으로 계산했습니다. 신축 첫해라 세부담상한·고령자·장기보유 세액공제는 반영하지 않았습니다(만 60세 미만).<br>`+
+    `· 이 값은 추정치입니다. 실제 고지액은 해당 연도 6월 1일 기준 공시가격과 지방자치단체·국세청 고지서로 확인하세요. 세무사 확인을 권합니다.`;
 }
 
 function calcHealthInsurance(){
@@ -2496,7 +2749,7 @@ function calcRegionalPremium(y1Spouse, y2Spouse, selfTotal){
     : '현재 배분에서는 배우자가 피부양자 자격을 유지하므로 지역가입자 보험료가 발생하지 않습니다.';
 }
 
-['leaseMode','rentTier','jTier'].forEach(id=>$(id).addEventListener('change',()=>{ recalc(); saveState(); }));
+['leaseMode','rentTier','jTier','bhOwn','bhYear','rentReg'].forEach(id=>$(id).addEventListener('change',()=>{ recalc(); saveState(); }));
 DEFAULTS = collectDefaults();   // capture the example values baked into the HTML
 loadState();                     // then overwrite with anything saved from before (오프라인 캐시)
 loadDepositInfoBackup();         // 별도 백업에서도 복원 시도(메인 저장이 비어있을 때 대비)
