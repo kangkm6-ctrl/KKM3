@@ -543,10 +543,11 @@
       </div>
       <div class="field"><label>분양권 계약일</label><span class="field-value"><input type="text" class="manual-field" id="contractDate" value="2025-09-14" style="width:96px; text-align:right;"></span></div>
       <div class="field"><label>분양가</label><span class="field-value"><input type="text" inputmode="numeric" class="manual-field" id="balance" value="215700"><span class="unit">만원</span></span></div>
+      <div class="field"><label>옵션비<small class="block-note" style="color:var(--soft-text)">(발코니확장·시스템에어컨·붙박이 등)</small></label><span class="field-value"><input type="text" inputmode="numeric" class="manual-field" id="optionFee" value="0"><span class="unit">만원</span></span></div>
       <div class="field"><label>취득세</label><span class="field-value"><input type="text" inputmode="numeric" id="acqTax" value="7866"><span class="unit">만원</span></span></div>
       <div class="field"><label>등기비</label><span class="field-value"><input type="text" inputmode="numeric" id="regFee" value="2800"><span class="unit">만원</span></span></div>
       <div class="field"><label>인지세</label><span class="field-value"><input type="text" inputmode="numeric" id="stampTax" value="800"><span class="unit">만원</span></span></div>
-      <details class="basis-toggle"><summary>근거</summary><div class="closing-note" id="closingCostNote">취득세·등기비·인지세는 분양가(계약금 포함 총 매매가) 기준 추정치입니다. 실제 고지서·법무사 정산서 금액으로 직접 수정하세요.</div></details>
+      <details class="basis-toggle"><summary>근거</summary><div class="closing-note" id="closingCostNote">취득세·등기비·인지세는 분양가(계약금 포함 총 매매가) 기준 추정치이며 옵션비는 포함하지 않았습니다(옵션비는 직접 입력, 합계에는 더해집니다). 실제 고지서·법무사 정산서 금액으로 직접 수정하세요.</div></details>
       <div class="out total"><label>필요자금 합계</label><span class="val" id="oSum1">-</span></div>
     </div>
   </div>
@@ -1087,7 +1088,7 @@ const parseNum = str => parseFloat(String(str).replace(/,/g,'')) || 0;
 const num = id => parseNum($(id).value);
 
 const MONEY_IDS = ['acqPrice','salePrice','necExpense','taxFreeLimit','basicDeduction','brokerFee',
-  'balance','acqTax','regFee','stampTax','deposit','cash','severance','otherSale',
+  'balance','optionFee','acqTax','regFee','stampTax','deposit','cash','severance','otherSale',
   'jeonseAmt','monthlyDeposit','monthlyRent','monthlySalary','companyLoan',
   'hiY1Self','hiY1Spouse','hiY2Self','hiY2Spouse','hiOtherSelf','hiOtherSpouse','hiSpouseProperty','hiSpouseDeposit',
   'loanPrincipal'];
@@ -1119,7 +1120,7 @@ function fmtEok(n){
 
 const STORAGE_KEY = 'reol-fund-sim-v1';
 const INPUT_IDS = ['baseDate','rate','months','acqPrice','salePrice','necExpense','taxFreeLimit',
-  'acqDate','holdYears','resideYears','basicDeduction','brokerFee','balance','acqTax','regFee','stampTax',
+  'acqDate','holdYears','resideYears','basicDeduction','brokerFee','balance','optionFee','acqTax','regFee','stampTax',
   'contractDate','rtK1','rtE1','rtF1','rtK2','rtE2','rtF2','rtK3','rtE3','rtF3','rentTier','fyN','fyI','fyJ','fyW','jK1','jK2','jK3','jTier','leaseMode','hireDate','monthlySalary','companyLoan','deposit','cash','severance','otherSale','jeonseAmt','monthlyDeposit','monthlyRent',
   'hiY1Self','hiY1Spouse','hiY2Self','hiY2Spouse','hiOtherSelf','hiOtherSpouse','hiSpouseProperty','hiSpouseDeposit',
   'loanPrincipal','loanRateMortgage','loanBankMortgage'];
@@ -2010,7 +2011,7 @@ function recalc(){
   $('oAfterTax').textContent = fmtEok(afterTaxProfit);
 
   // ---- Section 2: 자금 ----
-  const sum1 = num('balance')+num('acqTax')+num('regFee')+num('stampTax');
+  const sum1 = num('balance')+num('optionFee')+num('acqTax')+num('regFee')+num('stampTax');
   const sum2 = num('deposit')+num('cash')+num('severance')+num('otherSale');
   const mobilizedCash = afterTaxProfit + sum2;
   $('oSum1').textContent = fmtEok(sum1);
